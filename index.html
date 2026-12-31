@@ -388,7 +388,7 @@ details.edit[open] > summary { border-bottom:1px solid var(--line); border-radiu
 .stack i { display:block; height:100%; background:var(--accent); min-width:3px;
   box-shadow:inset 0 0 0 1px var(--surface); }
 .stack i.lbl { display:flex; align-items:center; justify-content:center; overflow:hidden;
-  font-size:10.5px; font-weight:500; color:#fff; white-space:nowrap; padding:0 4px;
+  font-size:10.5px; font-weight:500; color:var(--btn-ink); white-space:nowrap; padding:0 4px;
   font-style:normal; }
 .stackleg { display:flex; flex-wrap:wrap; gap:10px 16px; margin-bottom:4px; }
 .stackleg span { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-2); }
@@ -945,6 +945,13 @@ td { color:var(--ink-2); }
 .chip .cn { font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
 .chip.on .cn { color:var(--ink-2); }
 .chip .cn { font-size:10.5px; opacity:.75; margin-left:5px; }
+/* 유입은 '어떤 리드를 볼까'라서 아래 칩('그중 뭘 할까')보다 한 단계 위다.
+   같은 밑줄 탭을 쓰되 글자를 키우고 한 줄 위에 따로 세워 층을 나눈다.
+   드롭다운 안에 있을 때는 조작 요소 열몇 개 사이에 묻혀 아무도 못 찾았다. */
+.srcbar { display:flex; gap:2px; flex-wrap:wrap; align-items:flex-end;
+  border-bottom:1px solid var(--line); margin:0 0 16px; }
+.srcbar .chip { font-size:14px; height:40px; }
+.srcbar .chip .cn { font-size:11.5px; }
 .tchk { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-3); cursor:pointer; }
 .tspace { flex:1 1 auto; }
 .danger-row { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
@@ -1181,10 +1188,13 @@ th { font-size:12px; letter-spacing:.02em; }
    데모만 같은 보라 램프로 덮어 다른 차트와 한 가족으로 보이게 한다. */
 .cseg.c1 { background:var(--ch6); color:var(--ink); }
 .cseg.c2 { background:var(--ch5); color:var(--ink); }
-.cseg.c3 { background:var(--ch4); color:#fff; }
-.cseg.c4 { background:var(--ch3); color:#fff; }
-.cseg.c5 { background:var(--ch2); color:#fff; }
-.cseg.c6 { background:var(--ch1); color:#fff; }
+/* 보라 램프는 다크에서 뒤집힌다(ch1이 가장 밝음). 글자를 #fff로 박으면
+   다크에서 밝은 보라 위 흰 글씨가 되어 대비가 2.0까지 떨어졌다.
+   --btn-ink는 '진한 채움 위에 얹는 글자색'이라 테마와 같이 뒤집힌다. */
+.cseg.c3 { background:var(--ch4); color:var(--btn-ink); }
+.cseg.c4 { background:var(--ch3); color:var(--btn-ink); }
+.cseg.c5 { background:var(--ch2); color:var(--btn-ink); }
+.cseg.c6 { background:var(--ch1); color:var(--btn-ink); }
 .cleg em.c1 { background:var(--ch6); } .cleg em.c2 { background:var(--ch5); }
 .cleg em.c3 { background:var(--ch4); } .cleg em.c4 { background:var(--ch3); }
 .cleg em.c5 { background:var(--ch2); } .cleg em.c6 { background:var(--ch1); }
@@ -1267,10 +1277,7 @@ th { font-size:12px; letter-spacing:.02em; }
     </button>
     <div class="sb-scroll">
       <nav id="tabs" aria-label="업무 메뉴">
-        <div class="sb-group"><span>업무</span></div>
         <div id="navMain"></div>
-        <div class="sb-group"><span>고정한 보기</span></div>
-        <div id="navPinned"></div>
       </nav>
     </div>
     <div class="sb-foot">
@@ -1355,13 +1362,17 @@ th { font-size:12px; letter-spacing:.02em; }
   /* 칸반 칼럼에 한 번에 펼치는 카드 수. 넘치면 '모두 보기'로 목록을 연다. */
   var COL_CAP = 8;
 
+/* 사이드바를 일하는 영역대로 묶는다. 리드(아직 고객 아님)와 계약 고객이
+   한 줄에 섞여 있으면 어디서 무엇을 보는지 헷갈린다.
+   '연락 전 확인'은 리드에 연락하기 직전에 쓰는 것이라 파이프라인 옆으로 올렸다.
+   숫자 단축키는 이 배열 순서를 그대로 따르므로 사이드바와 번호가 어긋나지 않는다. */
   var TABS = [
     { id: "week", label: "현황" },
-    { id: "board", label: "파이프라인" },
-    { id: "cust", label: "고객" },
-    { id: "perf", label: "성과" },
-    { id: "diag", label: "진단" },
-    { id: "find", label: "연락 전 확인" },
+    { id: "board", label: "파이프라인", group: "리드" },
+    { id: "find", label: "연락 전 확인", group: "리드" },
+    { id: "cust", label: "고객", group: "계약 고객" },
+    { id: "perf", label: "성과", group: "살펴보기" },
+    { id: "diag", label: "진단", group: "살펴보기" },
     { id: "help", label: "사용법" }
   ];
 
@@ -1444,15 +1455,28 @@ th { font-size:12px; letter-spacing:.02em; }
     return Math.round((now - then) / 86400000);
   }
   function ddayNum(s) { var m = /(\d+)/.exec(String(s || "")); return m ? parseInt(m[1], 10) : null; }
+  /* 남은 일수를 숫자로 저장하면 하루마다 낡는다. 저장해 둔 날에는 맞지만
+     그 뒤로는 하루에 하루씩 어긋나, 갱신일이 오늘인 고객이 "22일 남음"으로 떠 있게 된다.
+     계약 종료일이 있으면 그걸로 매번 다시 센다. 없을 때만 저장된 값을 쓴다. */
+  function ddayOf(c) {
+    if (!c) return null;
+    var e = String(c.endDate || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(e)) {
+      var a = new Date(e + "T00:00:00+09:00"), b = new Date(todayISO() + "T00:00:00+09:00");
+      if (!isNaN(a.getTime())) return Math.round((a - b) / 86400000);
+    }
+    return ddayNum(c.dday);
+  }
   /* 연 단위로 계약하되 해지 의사가 없으면 매달 자동 결제되는 구조라
      '만료'는 계약이 끝났다는 뜻이 아니라 '1년이 지나 월 단위로 갱신 중'이라는 뜻이다.
      원본 값은 손대지 않고 보여 줄 때만 바꾼다. */
-  function ddayText(v) {
-    var t = String(v || "").trim();
-    if (!t) return "—";
-    if (t.indexOf("만료") >= 0) return "자동 갱신";
-    var n = ddayNum(t);
-    return n === null ? t : n + "일 남음";
+  function ddayText(c) {
+    var raw = String((c && c.dday) || "").trim();
+    var n = ddayOf(c);
+    if (n === null) return raw ? (raw.indexOf("만료") >= 0 ? "자동 갱신" : raw) : "—";
+    if (n < 0) return "자동 갱신";          /* 1년이 지나 월 단위로 넘어간 상태 */
+    if (n === 0) return "오늘 갱신";        /* 놓치면 안 되는 날이다 */
+    return n + "일 남음";
   }
   /* 단계 이동 기록은 activities에 "단계 변경: A → B" 한 줄로 쌓인다.
      되돌리기를 누르면 2분 안에 제자리로 돌아온 왕복이 남는데, 그건 이동이 아니라 취소다. 빼고 센다. */
@@ -1505,11 +1529,16 @@ th { font-size:12px; letter-spacing:.02em; }
   }
   /* 유입 구분 — source 값은 '인바운드(홈페이지 문의)'처럼 괄호가 붙는다.
      성과와 필터 양쪽이 같은 함수를 써야 숫자가 어긋나지 않는다. (03 §C) */
-  var SRC_GROUPS = ["인바운드", "아웃바운드", "기타"];
+  /* 화면에서 거를 때 쓰는 묶음. 인바운드를 '도입 문의'와 '리드광고'로 가른다 —
+     세일즈가 두 가지를 다르게 대응하기 때문이다. 도입 문의는 회신하고 디스커버리콜,
+     리드광고는 자료 보내고 전화. 담당자 배정도 다르다.
+     인바운드 '전체'가 필요한 곳(성과 탭 퍼널)은 isInbound()를 쓴다. 둘은 역할이 다르다. */
+  var SRC_GROUPS = ["도입 문의", "리드광고", "아웃바운드", "기타"];
   function srcGroup(d) {
     var s = String((d && d.source) || "");
     if (s.indexOf("아웃바운드") === 0) return "아웃바운드";
-    if (s.indexOf("인바운드") === 0) return "인바운드";
+    if (s.indexOf("리드광고") >= 0) return "리드광고";
+    if (s.indexOf("인바운드") === 0) return "도입 문의";
     return "기타";
   }
   function stageOf(d) {
@@ -1711,6 +1740,8 @@ th { font-size:12px; letter-spacing:.02em; }
     if (!g("decider")) miss.push("결정하는 사람");
     return miss;
   }
+  /* 인바운드 전체(도입 문의 + 리드광고 + 메일 문의). 성과 퍼널의 분모다.
+     화면에서 가려 보는 묶음은 srcGroup()을 쓴다 — 역할이 다르니 합치지 않는다. */
   function isInbound(d) { return /인바운드/.test(String(d.source || "")); }
   function hasActivity(d) {
     for (var i = 0; i < acts.length; i++) if (acts[i].cid === d.id) return true;
@@ -1814,13 +1845,15 @@ th { font-size:12px; letter-spacing:.02em; }
     var score = 100, why = [];
     if (c.status === "Paused") { score -= 55; why.push("일시중지·해지 상태"); }
     if (c.status === "Upcoming") { score -= 10; why.push("아직 시작 전"); }
-    var dd = ddayNum(c.dday);
+    var dd = ddayOf(c);
     /* '만료'는 월 자동 갱신 중이라는 뜻이라 깎지 않는다.
        정말 끝난 고객은 상태가 Paused로 바뀌고 거기서 55점이 깎인다.
        why 는 '왜 깎였나'를 적는 자리라 자동 갱신은 넣지 않는다 — 감점처럼 읽힌다.
        갱신 상태는 '갱신까지' 줄이 이미 말해 준다. */
-    if (dd !== null && dd <= 30) { score -= 20; why.push("갱신 D-" + dd); }
-    else if (dd !== null && dd <= 90) { score -= 8; why.push("갱신 90일 내"); }
+    /* 음수면 이미 자동 갱신 구간이다. 깎을 이유가 없다. */
+    if (dd !== null && dd >= 0 && dd <= 30) {
+      score -= 20; why.push(dd === 0 ? "오늘이 갱신일" : "갱신 D-" + dd);
+    } else if (dd !== null && dd >= 0 && dd <= 90) { score -= 8; why.push("갱신 90일 내"); }
     if (String(c.action || "").indexOf("윈백") >= 0) { score -= 20; why.push("윈백 대상"); }
     var last = null;
     acts.forEach(function (a) {
@@ -1978,7 +2011,7 @@ th { font-size:12px; letter-spacing:.02em; }
      원본 값은 '만료'라서, 둘 다 넣는다. 둘 중 뭘 쳐도 찾아진다. (12/09) */
   function custHay(c) {
     return [c.name, c.service, c.owner, c.industry, c.status, c.nextTask, c.memo, c.action,
-      c.dday, ddayText(c.dday)].join(" ");
+      c.dday, ddayText(c)].join(" ");
   }
   function missingFor(d) {
     var list = REQ[stageOf(d)] || [];
@@ -2521,20 +2554,20 @@ th { font-size:12px; letter-spacing:.02em; }
     });
   }
   var PINNED = [
-    { id: "mine",  label: "내 딜",          icon: "mine",  tab: "board",
+    { id: "mine", group: "리드",  label: "내 딜",          icon: "mine",  tab: "board",
       apply: function () { filt.view = ""; filt.owner = meName(); filt.mine = true; },
       /* 이름을 모르면 숫자를 보여 주지 않는다 (0으로 세지 않기) */
       count: function () { return meName() ? deals.filter(function (d) { return isOpen(d) && ownedByMe(d); }).length : null; } },
-    { id: "stale", label: "7일 이상 그대로", icon: "stale", tab: "board",
+    { id: "stale", group: "리드", label: "7일 이상 그대로", icon: "stale", tab: "board",
       apply: function () { filt.owner = ""; filt.mine = false; filt.view = "stale"; },
       count: function () { return deals.filter(function (d) { var i2 = idleDays(d); return isOpen(d) && i2 !== null && i2 >= STALE_DAYS; }).length; } },
-    { id: "wait",  label: "첫 답장 대기",    icon: "wait",  tab: "board", tone: "warn",
+    { id: "wait", group: "리드",  label: "첫 답장 대기",    icon: "wait",  tab: "board", tone: "warn",
       apply: function () { filt.owner = ""; filt.mine = false; filt.view = "wait"; },
       count: function () { return deals.filter(awaitingReply).length; } },
-    { id: "renew", label: "90일 안에 갱신",  icon: "renew", tab: "cust",
+    { id: "renew", group: "계약 고객", label: "90일 안에 갱신",  icon: "renew", tab: "cust",
       apply: function () { custFilt.view = "renew"; },
-      count: function () { return custs.filter(function (c) { var n = ddayNum(c.dday); return !c.archived && n !== null && n <= 90; }).length; } },
-    { id: "risk",  label: "이탈 위험",       icon: "risk",  tab: "cust",
+      count: function () { return custs.filter(function (c) { var n = ddayOf(c); return !c.archived && n !== null && n >= 0 && n <= 90; }).length; } },
+    { id: "risk", group: "계약 고객",  label: "이탈 위험",       icon: "risk",  tab: "cust",
       apply: function () { custFilt.view = "risk"; },
       count: function () { return custs.filter(function (c) { return !c.archived && healthOf(c).score < 50; }).length; } }
   ];
@@ -2559,23 +2592,22 @@ th { font-size:12px; letter-spacing:.02em; }
   }
   function paintNav() {
     var main = document.getElementById("navMain");
-    var pin = document.getElementById("navPinned");
     var hp = document.getElementById("navHelp");
     if (!main) return;
     var cnt = navCounts();
-    main.textContent = ""; pin.textContent = ""; hp.textContent = "";
-    TABS.forEach(function (t) {
-      if (t.id === "help") return;
+    main.textContent = ""; hp.textContent = "";
+
+    function tabItem(t) {
       var c = cnt[t.id] || {};
-      main.appendChild(navItem({ label: t.label, icon: t.id, n: c.n, tone: c.n ? c.tone : null,
+      return navItem({ label: t.label, icon: t.id, n: c.n, tone: c.n ? c.tone : null,
         current: tab === t.id && !pinnedActive,
-        run: function () { pinnedActive = ""; gotoTab(t.id); } }));
-    });
-    PINNED.forEach(function (v) {
+        run: function () { pinnedActive = ""; gotoTab(t.id); } });
+    }
+    function pinItem(v) {
       var n = null;
-      /* 예외를 삼키면 숫자가 조용히 0이 된다 — 콘솔에 남기고 숫자는 숨긴다 (14-B 2) */
+      /* 예외를 삼키면 숫자가 조용히 0이 된다 — 콘솔에 남기고 숫자는 숨긴다 */
       try { n = v.count(); } catch (e) { n = null; try { console.warn("사이드바 숫자 계산 실패:", v.id, e); } catch (e2) {} }
-      pin.appendChild(navItem({ label: v.label, icon: v.icon, n: n, tone: v.tone,
+      return navItem({ label: v.label, icon: v.icon, n: n, tone: v.tone,
         current: pinnedActive === v.id,
         run: function () {
           /* 내 이름을 모르면 먼저 묻는다 */
@@ -2587,7 +2619,24 @@ th { font-size:12px; letter-spacing:.02em; }
             return;
           }
           v.apply(); pinnedActive = v.id; gotoTab(v.tab);
-        } }));
+        } });
+    }
+    /* 영역 하나 = 화면 몇 개 + 그 영역에서 자주 여는 보기.
+       바로가기를 따로 모아 두면 '내 딜'이 리드 것인지 고객 것인지 매번 헤아려야 했다. */
+    var NAV_GROUPS = ["리드", "계약 고객", "살펴보기"];
+    TABS.forEach(function (t) {
+      if (t.id === "help" || t.group) return;
+      main.appendChild(tabItem(t));                 /* 영역에 속하지 않는 것(현황)은 맨 위 */
+    });
+    NAV_GROUPS.forEach(function (g) {
+      var ts = TABS.filter(function (t) { return t.group === g; });
+      var vs = PINNED.filter(function (v) { return v.group === g; });
+      if (!ts.length && !vs.length) return;
+      var h = el("div", "sb-group");
+      h.appendChild(el("span", null, g));
+      main.appendChild(h);
+      ts.forEach(function (t) { main.appendChild(tabItem(t)); });
+      vs.forEach(function (v) { main.appendChild(pinItem(v)); });
     });
     hp.appendChild(navItem({ label: "사용법", icon: "help", current: tab === "help",
       run: function () { pinnedActive = ""; gotoTab("help"); } }));
@@ -2934,8 +2983,8 @@ th { font-size:12px; letter-spacing:.02em; }
       .sort(function (a, b) { return (idleDays(b) || 0) - (idleDays(a) || 0); });
     var gaps = open.filter(function (d) { return missingFor(d).length; });
     var renew = custs.filter(function (c) { return !c.archived; })
-      .filter(function (c) { var n = ddayNum(c.dday); return n !== null && n <= 90; })
-      .sort(function (a, b) { return (ddayNum(a.dday) || 0) - (ddayNum(b.dday) || 0); });
+      .filter(function (c) { var n = ddayOf(c); return n !== null && n >= 0 && n <= 90; })
+      .sort(function (a, b) { return (ddayOf(a) || 0) - (ddayOf(b) || 0); });
     var noOwner = open.filter(function (d) { return !d.owner; });
     var wsum = open.reduce(function (s, d) { return s + weighted(d); }, 0);
     var thisMonth = open.filter(closesThisMonth);
@@ -3179,7 +3228,8 @@ th { font-size:12px; letter-spacing:.02em; }
       OWNER,
       { h: "월 결제액 (원)", num: true, get: function (r) { return won(r.mrr); } },
       { h: "계약종료", num: true, get: function (r) { return r.endDate; } },
-      { h: "남은 일", get: function (r) { var n = ddayNum(r.dday); return pill("D-" + n, n <= 30 ? "p-crit" : "p-warn"); } }
+      { h: "남은 일", get: function (r) { var n = ddayOf(r);
+          return pill(n === 0 ? "오늘" : "D-" + n, n <= 30 ? "p-crit" : "p-warn"); } }
     ], renew, openCust), "warn", "sec4", renew.length ? renew[0].name + " 외 " + Math.max(0, renew.length - 1) + "건" : "");
     $view.appendChild(b4);
 
@@ -3249,6 +3299,7 @@ th { font-size:12px; letter-spacing:.02em; }
       "보류·실패로 보내는 것은 사유를 받아야 해서 카드를 열어 단계를 바꿔 주세요."
     ]));
 
+    $view.appendChild(srcTabs());
     $view.appendChild(toolbar());
 
     var vis = visibleDeals();
@@ -4423,7 +4474,9 @@ th { font-size:12px; letter-spacing:.02em; }
       $view.appendChild(block(title, list.length, wrap, hint));
     }
 
-    var inbAll = all.filter(function (d) { return srcGroup(d) === "인바운드"; });
+    /* 퍼널은 인바운드 '전체'다. srcGroup은 화면 필터용으로 도입 문의와 리드광고를
+       갈라 놓아서, 여기에 쓰면 광고 리드가 퍼널에서 통째로 빠진다. */
+    var inbAll = all.filter(isInbound);
     var outAll = all.filter(function (d) { return srcGroup(d) === "아웃바운드"; });
     /* 첫 응답까지 며칠 — 인바운드에서 가장 중요한 지표인데 값이 쌓여야 잴 수 있다.
        setStage 가 문의·대화로 올릴 때 firstReplyAt 을 적기 시작했다. */
@@ -4852,7 +4905,7 @@ th { font-size:12px; letter-spacing:.02em; }
       /* 원본 값('만료')과 화면에 뜨는 말('자동 갱신')을 둘 다 넣는다 */
       return [c.name, c.domain, c.owner, c.contact, c.service, c.industry,
         c.status, c.action, c.note, c.nextTask,
-        c.dday, ddayText(c.dday)].filter(Boolean).join(" ");
+        c.dday, ddayText(c)].filter(Boolean).join(" ");
     }
     function custMatch(c) {
       var v = custFilt.view;
@@ -4920,7 +4973,7 @@ th { font-size:12px; letter-spacing:.02em; }
 
     var rows = custs.filter(custMatch)
       .sort(function (a, b) {
-      var x = ddayNum(a.dday), y = ddayNum(b.dday);
+      var x = ddayOf(a), y = ddayOf(b);
       if (x === null && y === null) return 0;
       if (x === null) return 1; if (y === null) return -1;
       return x - y;
@@ -4928,7 +4981,7 @@ th { font-size:12px; letter-spacing:.02em; }
     var act = live.filter(function (c) { return c.status === "Active"; });
     var paused = live.filter(function (c) { return c.status === "Paused"; });
     var upc = live.filter(function (c) { return c.status === "Upcoming"; });
-    var soon = live.filter(function (c) { var d = ddayNum(c.dday); return d !== null && d <= 90; });
+    var soon = live.filter(function (c) { var d = ddayOf(c); return d !== null && d >= 0 && d <= 90; });
     var mrrSum = act.reduce(function (a, c) { return a + numOf(c.mrr); }, 0);
     var ctiles = el("div", "tiles minor");
     ctiles.appendChild(tile("월 결제액 합계", manwon(mrrSum), ["이용 중 " + act.length + "곳 합계"], "acc", function () {
@@ -4939,10 +4992,11 @@ th { font-size:12px; letter-spacing:.02em; }
     /* Active·Paused·Upcoming·이탈 위험·보관은 위 탭에 이미 있다 — 카드에서는 뺀다 (14-B C-11) */
     ctiles.appendChild(tile("90일 안에 갱신", soon.length, null, soon.length ? "warn" : "zero", function () {
       drill({ title: "갱신 90일 이내 고객", kind: "cust",
-        rows: soon.slice().sort(function (a, b) { return (ddayNum(a.dday) || 0) - (ddayNum(b.dday) || 0); }),
+        rows: soon.slice().sort(function (a, b) { return (ddayOf(a) || 0) - (ddayOf(b) || 0); }),
         cols: DRILL_CUST_COLS.concat([
           { h: "계약종료", num: true, get: function (r) { return r.endDate; } },
-          { h: "남은 일", get: function (r) { var d = ddayNum(r.dday); return pill(d + "일", d <= 30 ? "p-crit" : "p-warn"); } }
+          { h: "남은 일", get: function (r) { var d = ddayOf(r);
+              return pill(d === 0 ? "오늘" : d + "일", d <= 30 ? "p-crit" : "p-warn"); } }
         ]),
         empty: "90일 내 갱신 건이 없어요" });
     }));
@@ -4988,9 +5042,10 @@ th { font-size:12px; letter-spacing:.02em; }
       { h: "월 결제액 (원)", num: true, get: function (r) { return won(r.mrr); } },
       { h: "계약종료", num: true, get: function (r) { return r.endDate; } },
       { h: "남은 기간", num: true, get: function (r) {
-          var n = ddayNum(r.dday);
-          if (n === null) return el("span", "muted", ddayText(r.dday));
-          return el("span", "dleft" + (n <= 30 ? " crit" : n <= 90 ? " warn" : ""), n + "일");
+          var n = ddayOf(r);
+          if (n === null || n < 0) return el("span", "muted", ddayText(r));
+          return el("span", "dleft" + (n <= 30 ? " crit" : n <= 90 ? " warn" : ""),
+            n === 0 ? "오늘" : n + "일");
         } },
       { h: "다음 할 일", clip: true, get: function (r) { return r.nextTask; } }
     ], rows, openCust,
@@ -5271,6 +5326,27 @@ th { font-size:12px; letter-spacing:.02em; }
     $view.appendChild(g4);
   }
 
+  /* 유입 전환 — 인바운드와 아웃바운드는 일하는 방식이 다르다.
+     건수를 같이 적어 열어 보지 않아도 비중이 읽히게 한다. */
+  function srcTabs() {
+    var wrap = el("div", "srcbar");
+    var live = deals.filter(function (d) { return !d.archived; });
+    [["", "전체", live.length]].concat(SRC_GROUPS.map(function (g) {
+      return [g, g, live.filter(function (d) { return srcGroup(d) === g; }).length];
+    })).forEach(function (o) {
+      var b = el("button", "chip" + (filt.source === o[0] ? " on" : ""));
+      b.type = "button";
+      b.appendChild(el("span", null, o[1]));
+      b.appendChild(el("span", "cn", String(o[2])));
+      if (o[0] === "도입 문의") b.title = "홈페이지·메일로 들어온 도입 문의";
+      if (o[0] === "리드광고") b.title = "광고로 들어온 리드";
+      if (o[0] === "기타") b.title = "유입 경로를 아직 안 적었거나 추천·기존 고객에서 온 건";
+      b.addEventListener("click", function () { filt.source = o[0]; render(); });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+
   /* ---------- drawer ---------- */
   function toolbar() {
     var bar = el("div", "toolbar");
@@ -5291,14 +5367,7 @@ th { font-size:12px; letter-spacing:.02em; }
       filt.owner, function (v) { filt.owner = v; filt.mine = false; }));
     bar.appendChild(sel("단계", [["", "전체"]].concat(STAGES.concat(CLOSED).map(function (o) { return [o, o]; })),
       filt.stage, function (v) { filt.stage = v; }));
-    /* 인바운드·아웃바운드는 일하는 방식이 달라서 따로 보는 일이 잦다.
-       건수를 라벨에 같이 적어 열어 보지 않아도 비중이 읽히게 한다. */
-    var srcLive = deals.filter(function (d) { return !d.archived; });
-    bar.appendChild(sel("유입",
-      [["", "전체 " + srcLive.length]].concat(SRC_GROUPS.map(function (g) {
-        return [g, g + " " + srcLive.filter(function (d) { return srcGroup(d) === g; }).length];
-      })),
-      filt.source, function (v) { filt.source = v; }));
+    /* 유입은 여기 드롭다운이 아니라 화면 맨 위 밑줄 탭(srcTabs)에 있다. */
 
     var q = document.createElement("input");
     q.type = "search";
@@ -6249,7 +6318,7 @@ th { font-size:12px; letter-spacing:.02em; }
     var hh = healthOf(c);
     body.appendChild(kvList([
       ["헬스", hh.label + " " + hh.score + "점" + (hh.why.length ? " (" + hh.why.join(", ") + ")" : "")],
-      ["갱신까지", ddayText(c.dday)]
+      ["갱신까지", ddayText(c)]
     ]));
     if (c.contract && /^https:\/\//.test(String(c.contract))) {
       var a = document.createElement("a");
